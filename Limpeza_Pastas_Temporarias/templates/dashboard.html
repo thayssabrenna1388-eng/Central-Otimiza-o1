@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Dashboard | TempClean{% endblock %}{% block heading %}Dashboard inteligente{% endblock %}
+{% block content %}
+<section class="hero"><div><span class="tag">● ANÁLISE LOCAL</span><h2>Mais espaço.<br><em>Mais tranquilidade.</em></h2><p>Analise arquivos temporários, revise cada item e decida o que pode ser removido.</p><a class="btn primary" href="/analisar">Iniciar análise <b>→</b></a></div><div class="orb"><div class="orb-inner">✧<small>SAFE<br>MODE</small></div></div></section>
+<section class="stats">
+<div class="stat"><span>ARQUIVOS ELEGÍVEIS</span><strong>{{ total_arquivos }}</strong><small>Mais de 24 horas sem alteração</small></div>
+<div class="stat"><span>ESPAÇO ANALISADO</span><strong>{{ '%.1f'|format(total_bytes / 1048576) }} <small>MB</small></strong><small>Estimativa dos itens elegíveis</small></div>
+<div class="stat"><span>OPERAÇÕES REALIZADAS</span><strong>{{ resumo.operacoes }}</strong><small>Registradas neste dispositivo</small></div>
+<div class="stat"><span>ESPAÇO LIBERADO</span><strong>{{ '%.1f'|format(resumo.bytes / 1048576) }} <small>MB</small></strong><small>Acumulado no histórico</small></div></section>
+{% set espaco_total = total_bytes + resumo.bytes %}
+{% set percentual_analisado = 100 * total_bytes / espaco_total if espaco_total else 0 %}
+{% set percentual_liberado = 100 * resumo.bytes / espaco_total if espaco_total else 0 %}
+<section class="panel"><div class="panel-head"><div><span class="eyebrow">CAPACIDADE</span><h3>Espaço identificado</h3></div><span class="count">Comparativo local</span></div>
+<div class="space-chart">
+<div><div class="space-chart-head"><span>Potencial analisado</span><b>{{ '%.1f'|format(total_bytes / 1048576) }} MB</b></div><div class="bar-track chart-bar" role="progressbar" aria-label="Espaço potencial analisado" aria-valuenow="{{ '%.0f'|format(percentual_analisado) }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ percentual_analisado }}%"></span></div></div>
+<div><div class="space-chart-head"><span>Já liberado</span><b>{{ '%.1f'|format(resumo.bytes / 1048576) }} MB</b></div><div class="bar-track chart-bar" role="progressbar" aria-label="Espaço já liberado" aria-valuenow="{{ '%.0f'|format(percentual_liberado) }}" aria-valuemin="0" aria-valuemax="100"><span class="released" style="width:{{ percentual_liberado }}%"></span></div></div>
+</div></section>
+<section class="panel"><div class="panel-head"><div><span class="eyebrow">PRÉVIA</span><h3>Arquivos encontrados</h3></div><a href="/analisar" class="text-link">Ver análise completa →</a></div>
+{% if arquivos %}<div class="file-list">{% for a in arquivos %}<div class="file-row"><span class="file-icon">▤</span><div class="file-name"><b>{{ a.nome }}</b><small>Modificado em {{ a.modificado }}</small></div><span class="size">{{ '%.1f'|format(a.tamanho/1024) }} KB</span></div>{% endfor %}</div>{% else %}<div class="empty">Nenhum arquivo elegível encontrado. Sua pasta temporária está tranquila.</div>{% endif %}</section>
+<div class="notice"> <b>Escudo de segurança</b><span>Nenhum arquivo é removido automaticamente. A aplicação analisa somente a pasta temporária, ignora subpastas e exige confirmação em duas etapas.</span></div>
+{% endblock %}

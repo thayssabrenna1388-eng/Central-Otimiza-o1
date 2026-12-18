@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Análise | TempClean{% endblock %}{% block heading %}Análise de temporários{% endblock %}{% block content %}
+<div class="toolbar"><div><span class="eyebrow">SELEÇÃO MANUAL</span><p>Marque apenas os itens que deseja considerar na simulação.</p></div><span class="count">{{ arquivos|length }} itens · {{ '%.2f'|format(total_bytes/1048576) }} MB</span></div>
+<form method="post" action="/simular" id="scanForm"><section class="panel">
+<div class="panel-head"><h3>Arquivos elegíveis</h3><label class="select-all"><input type="checkbox" id="selectAll"> Selecionar todos</label></div>
+{% if arquivos %}<div class="file-list">{% for a in arquivos %}<label class="file-row selectable"><input type="checkbox" name="arquivos" value="{{ a.caminho }}"><span class="file-icon">▤</span><div class="file-name"><b>{{ a.nome }}</b><small>{{ a.modificado }} · {{ a.caminho }}</small></div><span class="size">{{ '%.1f'|format(a.tamanho/1024) }} KB</span></label>{% endfor %}</div>
+<div class="form-footer"><span id="selectedCount">0 selecionados</span><button class="btn primary" type="submit">Simular limpeza →</button></div>
+{% else %}<div class="empty">Nenhum arquivo elegível. Arquivos recentes e itens protegidos não aparecem nesta lista.</div>{% endif %}
+</section></form><div class="notice"><b>Critérios aplicados</b><span>Somente arquivos diretamente na pasta temporária, com mais de 24 horas. Links simbólicos, subpastas e extensões protegidas são ignorados.</span></div>
+{% endblock %}
